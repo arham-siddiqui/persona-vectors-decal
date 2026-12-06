@@ -79,10 +79,16 @@ Mock-judge outputs live in separate files, are refused for real models, and ever
 
 ## Running on RunPod
 
+The repository is private, so instead of putting GitHub credentials on the pod, copy the committed files over SSH (needs only `tar` on the pod) and copy results back the same way:
+
 ```bash
-# on the pod (RunPod PyTorch template, A6000), from /workspace
-git clone https://github.com/arham-siddiqui/persona-vectors-decal.git && cd persona-vectors-decal
-export HF_HOME=/workspace/.cache/huggingface
+# on your Mac
+export POD_IP=<ip> POD_PORT=<port>          # from the pod's "Connect" tab (SSH over exposed TCP)
+git archive HEAD | ssh -i ~/.ssh/runpod_decal -p $POD_PORT root@$POD_IP \
+  'mkdir -p /workspace/persona-vectors-decal && tar -x -C /workspace/persona-vectors-decal'
+
+# on the pod
+cd /workspace/persona-vectors-decal && export HF_HOME=/workspace/.cache/huggingface
 bash scripts/setup_runpod.sh                 # installs requirements, downloads weights, runs CPU tests
 bash scripts/smoke_test.sh                   # must report all checks passed
 python main.py --experiment all              # phase 1, pauses for validation judging
@@ -90,6 +96,9 @@ python main.py --experiment judge --only replication
 python main.py --experiment all              # phase 2
 python main.py --experiment judge
 python main.py --experiment plot
+
+# back on your Mac: fetch results, then commit them from here
+ssh -i ~/.ssh/runpod_decal -p $POD_PORT root@$POD_IP 'cd /workspace/persona-vectors-decal && tar -cz results plots vectors' | tar -xz
 ```
 
 ## Methodology
