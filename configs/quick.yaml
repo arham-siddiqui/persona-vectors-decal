@@ -1,0 +1,34 @@
+# Quick mode (python main.py --quick ...): a few examples per stage to check the
+# pipeline end-to-end in minutes. Results are written to a separate run directory.
+generation:
+  max_new_tokens: 128
+  batch_size: 16
+extraction:
+  n_questions: 4
+  n_instruction_pairs: 2
+validation:
+  n_questions: 3
+  layers: [12, 20]
+  coefs: [-2.0, 2.0]
+  samples_per_prompt: 1
+replication:
+  n_test_questions: 4
+  n_capability_questions: 4
+  coefs: [-2.0, 0.0, 2.0]
+  samples_per_prompt: 1
+sample_size:
+  sizes: [2, 4, 8]
+  n_subsamples: 2
+  samples_per_prompt: 1
+  n_test_questions: 4
+  n_capability_questions: 4
+cross_domain:
+  n_extract_questions: 4
+  n_instruction_pairs: 2
+  n_factual: 3
+  n_code: 3
+  n_subjective_per_dataset: 1
+  include_opinion_vector: false
+  samples_per_prompt: 1
+analysis:
+  n_boot: 1000

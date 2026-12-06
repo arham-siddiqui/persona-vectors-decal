@@ -1,0 +1,47 @@
+# secrets: env files, SSH/TLS keys, credential stores
+.env
+.env.*
+!.env.example
+.ssh/
+id_*
+runpod_*
+*_decal
+*_decal.pub
+*.pem
+*.key
+*.ppk
+*.p12
+*.pfx
+*.keystore
+.netrc
+.git-credentials
+credentials*
+secrets*
+
+# python / tooling
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store
+
+# model weights and large caches
+cache/
+*.safetensors
+*.bin
+*.gguf
+hf_cache/
+.cache/
+wandb/
+
+# CPU pipeline-test outputs (random-weight model + mock judge; not results)
+results/tiny-random_*/
+plots/tiny-random_*/
+vectors/tiny-random_*/
+results/_judge/mock_*
+results/*/smoke/*
+!results/*/smoke/smoke_report.json
+results/*/logs/
+*.tmp
