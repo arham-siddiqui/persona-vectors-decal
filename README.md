@@ -84,7 +84,7 @@ The repository is private, so instead of putting GitHub credentials on the pod, 
 ```bash
 # on your Mac
 export POD_IP=<ip> POD_PORT=<port>          # from the pod's "Connect" tab (SSH over exposed TCP)
-git archive HEAD | ssh -i ~/.ssh/runpod_decal -p $POD_PORT root@$POD_IP \
+git archive HEAD | ssh -i ~/.ssh/<your-ssh-key> -p $POD_PORT root@$POD_IP \
   'mkdir -p /workspace/persona-vectors-decal && tar -x -C /workspace/persona-vectors-decal'
 
 # on the pod
@@ -98,7 +98,7 @@ python main.py --experiment judge
 python main.py --experiment plot
 
 # back on your Mac: fetch results, then commit them from here
-ssh -i ~/.ssh/runpod_decal -p $POD_PORT root@$POD_IP 'cd /workspace/persona-vectors-decal && tar -cz results plots vectors' | tar -xz
+ssh -i ~/.ssh/<your-ssh-key> -p $POD_PORT root@$POD_IP 'cd /workspace/persona-vectors-decal && tar -cz results plots vectors' | tar -xz
 ```
 
 ## Methodology
