@@ -23,12 +23,12 @@ This repository includes material from the following third-party works.
    - src/extract_vectors.py  adapted from generate_vec.py
                              (modified: exact token-id prompt/response boundary,
                              batched masked averaging, per-example caching,
-                             subset vectors; no judge-based filtering)
+                             subset vectors; no judge-based filtering).
+                             The persona system-prompt template ("You are a/an <name>
+                             assistant. <instruction>") is taken from eval/eval_persona.py.
    - src/judge.py            sycophancy rubric (eval_prompt) and coherence rubric
                              (eval/prompts.py) reused; output format changed from a
                              single number to JSON
-                             The persona system-prompt template ("You are a/an <name>
-                             assistant. <instruction>") is taken from eval/eval_persona.py.
 
 ----------------------------------------------------------------------------
 2. SycophancyEval — meg-tong/sycophancy-eval
