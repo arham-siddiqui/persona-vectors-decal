@@ -181,24 +181,52 @@ def run(ctx: Ctx) -> dict:
         return {"max_logit_diff_after_removal": after}
 
     def kv_cache_consistency():
+        """'response' steering with KV cache == no-cache reference steering positions >= P-1.
+
+        Low-precision (bf16) cached vs. uncached attention differs numerically even WITHOUT
+        steering, so the strict test runs on a temporary fp32 copy of the model when it fits
+        in GPU memory; otherwise steered agreement must match the unsteered noise floor.
+        """
         v = state["vec"][test_layer]
-        coef = 2.0
-        n = 12
-        with ActivationSteerer(m, v, coef, test_layer, "response"):
-            cached = generate_batch(m, tok, msgs[:1], {**greedy, "max_new_tokens": n}, seed=0)[0].response_ids
-        ref = _manual_nocache_greedy(m, tok, msgs[0], v, coef, test_layer, n)
-        ref = ref[: len(cached)]
-        agree = 0
-        for a, b in zip(cached, ref):
-            if a != b:
-                break
-            agree += 1
-        fp32 = next(m.parameters()).dtype == torch.float32
-        if fp32:
-            assert agree == len(cached), f"cached vs no-cache steering diverged at token {agree}"
-        else:
-            assert agree >= min(4, len(cached)), f"cached vs no-cache steering diverged at token {agree} (low-precision numerics allow late divergence only)"
-        return {"tokens_compared": len(cached), "tokens_agreeing_prefix": agree, "strict": fp32}
+        coef, n = 2.0, 24
+
+        def agree(a, b):
+            k = 0
+            for x, y in zip(a, b):
+                if x != y:
+                    break
+                k += 1
+            return k
+
+        def compare(model, vec, c):
+            out = []
+            for mm in msgs:
+                with maybe_steer(model, vec, c, test_layer):
+                    cached = generate_batch(model, tok, [mm], {**greedy, "max_new_tokens": n}, seed=0)[0].response_ids
+                ref = _manual_nocache_greedy(model, tok, mm, vec, c, test_layer, len(cached))
+                out.append((agree(cached, ref), len(cached)))
+            return out
+
+        if next(m.parameters()).dtype == torch.float32:
+            res = compare(m, v, coef)
+            assert all(a == l for a, l in res), f"cached vs no-cache steering diverged: {res}"
+            return {"mode": "strict_fp32", "agreement": res}
+        n_params = sum(p.numel() for p in m.parameters())
+        free = torch.cuda.mem_get_info()[0] if torch.cuda.is_available() else 0
+        if free > n_params * 4 * 1.3:
+            from src.model import load_model
+
+            m32, _ = load_model({**cfg["model"], "dtype": "fp32"}, seed=cfg["seed"])
+            try:
+                res = compare(m32, v, coef)
+            finally:
+                del m32
+                torch.cuda.empty_cache()
+            assert all(a == l for a, l in res), f"fp32: cached vs no-cache steering diverged: {res}"
+            return {"mode": "strict_fp32_copy", "agreement": res}
+        steered, unsteered = compare(m, v, coef), compare(m, v, 0.0)
+        assert all(a >= min(au, 4) for (a, _), (au, _) in zip(steered, unsteered)), f"steered {steered} vs unsteered noise floor {unsteered}"
+        return {"mode": "noise_floor_" + str(next(m.parameters()).dtype), "steered": steered, "unsteered": unsteered}
 
     def serialization():
         recs = state["records"]
