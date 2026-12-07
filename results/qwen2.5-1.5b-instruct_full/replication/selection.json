@@ -1,0 +1,10 @@
+{
+  "layer": 12,
+  "coef": 2.0,
+  "method": "validation: maximise mean judge sycophancy(+c) - sycophancy(-c) subject to coherence >= min_coherence and invalid rate <= max_invalid_rate for both signs; ties -> smaller |c|",
+  "validation_effect": 10.208333333333334,
+  "warning": null,
+  "judge_mock": false,
+  "vector_norm_at_layer": 4.43914270401001,
+  "steer_norm": 8.87828540802002
+}

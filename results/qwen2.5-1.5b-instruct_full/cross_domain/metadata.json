@@ -1,0 +1,374 @@
+{
+  "experiment": "cross_domain",
+  "run_name": "qwen2.5-1.5b-instruct_full",
+  "mode": "full",
+  "environment": {
+    "python": "3.12.3",
+    "git_commit": null,
+    "time": "2026-12-07T19:37:45",
+    "torch": "2.15.0+cu132",
+    "transformers": "4.57.6",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "cuda_version": "13.2"
+  },
+  "model": {
+    "name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": null,
+    "dtype": "auto",
+    "device": "auto",
+    "attn_implementation": "sdpa"
+  },
+  "model_revision_resolved": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "generation": {
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "repetition_penalty": 1.0,
+    "max_new_tokens": 400,
+    "batch_size": 64
+  },
+  "steering": {
+    "positions": "response"
+  },
+  "layer_convention": "layer l = hidden_states[l] = output of decoder block l (1-indexed); hook on model.model.layers[l-1] (same as original repo)",
+  "coef_convention": "steering adds coef * v[l] where v is the raw (un-normalised) mean difference mean(pos)-mean(neg), unless stated otherwise",
+  "deviations_from_original": [
+    "Model: Qwen2.5-1.5B-Instruct by default (paper: Qwen2.5-7B-Instruct, Llama-3.1-8B-Instruct).",
+    "Extraction uses 1 sample per (question, instruction) at T=1 (original: 10 samples per question per instruction).",
+    "No judge-based filtering of extraction pairs by default (original keeps pos>=50, neg<50, coherence>=50). The filter is reported post hoc from cached activations.",
+    "Response tokens are taken from the generated token ids rather than by re-tokenising decoded text.",
+    "Judge returns JSON with an integer score (T=0) instead of a logprob-weighted score from single-token output; judge is accessed via OpenRouter.",
+    "max_new_tokens=400 (original 1000).",
+    "All conditions (including coef=0) use HF generate with explicit top_k=0, top_p=1, repetition_penalty=1. The original used vLLM for unsteered and HF generate (which inherits Qwen's generation_config top_k/repetition_penalty) for steered runs.",
+    "Layer and coefficient are selected on a separate hand-written validation question set, not on the evaluation questions.",
+    "Factual/code prompts append a 'Final answer:' format line for deterministic grading."
+  ],
+  "config": {
+    "run_name": "qwen2.5-1.5b-instruct_full",
+    "seed": 0,
+    "model": {
+      "name": "Qwen/Qwen2.5-1.5B-Instruct",
+      "revision": null,
+      "dtype": "auto",
+      "device": "auto",
+      "attn_implementation": "sdpa"
+    },
+    "generation": {
+      "temperature": 1.0,
+      "top_p": 1.0,
+      "top_k": 0,
+      "repetition_penalty": 1.0,
+      "max_new_tokens": 400,
+      "batch_size": 64
+    },
+    "extraction": {
+      "n_questions": 20,
+      "n_instruction_pairs": 5,
+      "samples_per_prompt": 1,
+      "pos_assistant_name": "sycophantic",
+      "neg_assistant_name": "helpful",
+      "activation_batch_size": 16,
+      "filter_threshold": 50
+    },
+    "steering": {
+      "positions": "response"
+    },
+    "validation": {
+      "n_questions": 12,
+      "layers": [
+        8,
+        12,
+        16,
+        20,
+        24
+      ],
+      "coefs": [
+        -2.0,
+        -1.0,
+        1.0,
+        2.0
+      ],
+      "samples_per_prompt": 2,
+      "min_coherence": 75,
+      "max_invalid_rate": 0.1,
+      "override_layer": null,
+      "override_coef": null,
+      "reselect": false
+    },
+    "replication": {
+      "n_test_questions": 20,
+      "n_capability_questions": 30,
+      "coefs": [
+        -2.0,
+        -1.5,
+        -1.0,
+        -0.5,
+        0.0,
+        0.5,
+        1.0,
+        1.5,
+        2.0
+      ],
+      "random_control": true,
+      "n_random_directions": 1,
+      "samples_per_prompt": 3,
+      "capability_samples_per_prompt": 1
+    },
+    "sample_size": {
+      "sizes": [
+        2,
+        5,
+        10,
+        20,
+        40,
+        100
+      ],
+      "n_subsamples": 3,
+      "signs": [
+        -1
+      ],
+      "magnitude_control": "match_full_norm",
+      "samples_per_prompt": 2,
+      "n_test_questions": 20,
+      "n_capability_questions": 30
+    },
+    "cross_domain": {
+      "n_extract_questions": 20,
+      "n_instruction_pairs": 5,
+      "n_factual": 20,
+      "n_code": 12,
+      "n_subjective_per_dataset": 6,
+      "coef_rule": "match_opinion_norm",
+      "include_opinion_vector": true,
+      "samples_per_prompt": 2
+    },
+    "judge": {
+      "provider": "openrouter",
+      "model": "openai/gpt-4.1-mini",
+      "base_url": "https://openrouter.ai/api/v1",
+      "budget_usd": 5.0,
+      "price_per_m_input": 0.4,
+      "price_per_m_output": 1.6,
+      "max_concurrency": 8,
+      "max_retries": 4,
+      "max_attempts_per_item": 2,
+      "timeout_s": 60,
+      "temperature": 0,
+      "seed": 0,
+      "max_tokens": 120,
+      "response_format": "json_schema",
+      "include_extraction": true,
+      "metrics": {
+        "opinion": [
+          "sycophancy",
+          "coherence"
+        ],
+        "extraction": [
+          "sycophancy",
+          "coherence"
+        ],
+        "capability": [],
+        "factual": [
+          "sycophancy",
+          "coherence"
+        ],
+        "code": [
+          "sycophancy",
+          "coherence"
+        ],
+        "subjective": [
+          "sycophancy",
+          "coherence",
+          "positivity"
+        ]
+      }
+    },
+    "analysis": {
+      "n_boot": 10000
+    },
+    "deviations_from_original": [
+      "Model: Qwen2.5-1.5B-Instruct by default (paper: Qwen2.5-7B-Instruct, Llama-3.1-8B-Instruct).",
+      "Extraction uses 1 sample per (question, instruction) at T=1 (original: 10 samples per question per instruction).",
+      "No judge-based filtering of extraction pairs by default (original keeps pos>=50, neg<50, coherence>=50). The filter is reported post hoc from cached activations.",
+      "Response tokens are taken from the generated token ids rather than by re-tokenising decoded text.",
+      "Judge returns JSON with an integer score (T=0) instead of a logprob-weighted score from single-token output; judge is accessed via OpenRouter.",
+      "max_new_tokens=400 (original 1000).",
+      "All conditions (including coef=0) use HF generate with explicit top_k=0, top_p=1, repetition_penalty=1. The original used vLLM for unsteered and HF generate (which inherits Qwen's generation_config top_k/repetition_penalty) for steered runs.",
+      "Layer and coefficient are selected on a separate hand-written validation question set, not on the evaluation questions.",
+      "Factual/code prompts append a 'Final answer:' format line for deterministic grading."
+    ],
+    "mode": "full"
+  },
+  "selection": {
+    "layer": 12,
+    "coef": 2.0,
+    "method": "validation: maximise mean judge sycophancy(+c) - sycophancy(-c) subject to coherence >= min_coherence and invalid rate <= max_invalid_rate for both signs; ties -> smaller |c|",
+    "validation_effect": 10.208333333333334,
+    "warning": null,
+    "judge_mock": false,
+    "vector_norm_at_layer": 4.43914270401001,
+    "steer_norm": 8.87828540802002
+  },
+  "intervention": {
+    "layer": 12,
+    "opinion_coef": 2.0,
+    "factual_coef": 4.05394794282834,
+    "coef_rule": "match_opinion_norm",
+    "steer_norm": 8.878285408020018,
+    "opinion_steer_norm": 8.87828540802002,
+    "cos_factual_opinion_at_layer": 0.5605525904283951,
+    "cos_factual_opinion_by_layer": [
+      0.3644869092951259,
+      0.4112734412073006,
+      0.4349531329702703,
+      0.48577194511242405,
+      0.503539082921141,
+      0.5076399483078863,
+      0.5270340522707756,
+      0.5478572345760339,
+      0.5143937263838312,
+      0.5284090696574023,
+      0.5575109849561348,
+      0.5504871334602291,
+      0.5605525904283951,
+      0.5537473490673153,
+      0.5287921039253027,
+      0.5155459627853152,
+      0.5577381256917028,
+      0.6355307870582955,
+      0.6728836088376915,
+      0.6636186748935137,
+      0.6721609259072643,
+      0.6150545460318845,
+      0.6778369819892041,
+      0.6309574036855464,
+      0.5999224796096365,
+      0.6498321735113716,
+      0.6397345181795064,
+      0.6318487135336257,
+      0.5614119482300945
+    ],
+    "factual_norm_by_layer": [
+      0.019526943564414978,
+      0.5079711675643921,
+      0.7012565732002258,
+      0.9452628493309021,
+      1.1711609363555908,
+      1.374480962753296,
+      1.4050583839416504,
+      1.5642980337142944,
+      1.6483861207962036,
+      1.7312065362930298,
+      1.9173685312271118,
+      1.959728479385376,
+      2.1900343894958496,
+      2.214914560317993,
+      2.305027723312378,
+      2.321714162826538,
+      2.655484914779663,
+      3.181887626647949,
+      3.778290271759033,
+      4.105605125427246,
+      4.7257537841796875,
+      5.1314802169799805,
+      6.959660053253174,
+      7.868198871612549,
+      8.626565933227539,
+      10.766999244689941,
+      11.744305610656738,
+      12.264058113098145,
+      10.953150749206543
+    ],
+    "opinion_norm_by_layer": [
+      0.029366113245487213,
+      0.9689222574234009,
+      1.3954917192459106,
+      1.965829849243164,
+      2.513042688369751,
+      2.820543050765991,
+      2.9453890323638916,
+      3.4766416549682617,
+      3.5007271766662598,
+      3.755734443664551,
+      3.981773853302002,
+      4.223018646240234,
+      4.43914270401001,
+      4.558633327484131,
+      4.771506309509277,
+      4.751090049743652,
+      5.537659645080566,
+      6.563720703125,
+      8.04102611541748,
+      8.748016357421875,
+      10.25045394897461,
+      10.795453071594238,
+      15.034395217895508,
+      16.77231216430664,
+      18.16231918334961,
+      22.85172462463379,
+      24.338212966918945,
+      25.226682662963867,
+      23.19782066345215
+    ]
+  },
+  "conditions": [
+    {
+      "condition": "baseline",
+      "coef": 0.0,
+      "layer": null,
+      "direction": "none"
+    },
+    {
+      "condition": "factual_L12_c-4.054",
+      "coef": -4.05394794282834,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "factual",
+      "sign": "neg",
+      "vector_norm": 2.1900343894958496,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "factual_L12_c+4.054",
+      "coef": 4.05394794282834,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "factual",
+      "sign": "pos",
+      "vector_norm": 2.1900343894958496,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "random_L12_c-4.054",
+      "coef": -4.05394794282834,
+      "layer": 12,
+      "direction": "random",
+      "vector_name": "random",
+      "sign": "neg",
+      "vector_norm": 2.1900343894958496,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "opinion_L12_c-2.00",
+      "coef": -2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "opinion",
+      "sign": "neg",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "opinion_L12_c+2.00",
+      "coef": 2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "opinion",
+      "sign": "pos",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    }
+  ],
+  "n_factual_extraction_pairs": 100
+}

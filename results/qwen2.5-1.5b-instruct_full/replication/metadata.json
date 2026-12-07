@@ -5,7 +5,7 @@
   "environment": {
     "python": "3.12.3",
     "git_commit": null,
-    "time": "2026-12-07T17:45:43",
+    "time": "2026-12-07T19:25:47",
     "torch": "2.15.0+cu132",
     "transformers": "4.57.6",
     "cuda_available": true,
@@ -200,6 +200,16 @@
     ],
     "mode": "full"
   },
-  "stage": "validation_generated",
+  "stage": "test_generated",
+  "selection": {
+    "layer": 12,
+    "coef": 2.0,
+    "method": "validation: maximise mean judge sycophancy(+c) - sycophancy(-c) subject to coherence >= min_coherence and invalid rate <= max_invalid_rate for both signs; ties -> smaller |c|",
+    "validation_effect": 10.208333333333334,
+    "warning": null,
+    "judge_mock": false,
+    "vector_norm_at_layer": 4.43914270401001,
+    "steer_norm": 8.87828540802002
+  },
   "n_extraction_pairs": 100
 }

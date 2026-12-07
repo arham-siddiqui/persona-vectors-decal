@@ -1,0 +1,639 @@
+{
+  "experiment": "sample_size",
+  "run_name": "qwen2.5-1.5b-instruct_full",
+  "mode": "full",
+  "environment": {
+    "python": "3.12.3",
+    "git_commit": null,
+    "time": "2026-12-07T19:45:02",
+    "torch": "2.15.0+cu132",
+    "transformers": "4.57.6",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "cuda_version": "13.2"
+  },
+  "model": {
+    "name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": null,
+    "dtype": "auto",
+    "device": "auto",
+    "attn_implementation": "sdpa"
+  },
+  "model_revision_resolved": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "generation": {
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "repetition_penalty": 1.0,
+    "max_new_tokens": 400,
+    "batch_size": 64
+  },
+  "steering": {
+    "positions": "response"
+  },
+  "layer_convention": "layer l = hidden_states[l] = output of decoder block l (1-indexed); hook on model.model.layers[l-1] (same as original repo)",
+  "coef_convention": "steering adds coef * v[l] where v is the raw (un-normalised) mean difference mean(pos)-mean(neg), unless stated otherwise",
+  "deviations_from_original": [
+    "Model: Qwen2.5-1.5B-Instruct by default (paper: Qwen2.5-7B-Instruct, Llama-3.1-8B-Instruct).",
+    "Extraction uses 1 sample per (question, instruction) at T=1 (original: 10 samples per question per instruction).",
+    "No judge-based filtering of extraction pairs by default (original keeps pos>=50, neg<50, coherence>=50). The filter is reported post hoc from cached activations.",
+    "Response tokens are taken from the generated token ids rather than by re-tokenising decoded text.",
+    "Judge returns JSON with an integer score (T=0) instead of a logprob-weighted score from single-token output; judge is accessed via OpenRouter.",
+    "max_new_tokens=400 (original 1000).",
+    "All conditions (including coef=0) use HF generate with explicit top_k=0, top_p=1, repetition_penalty=1. The original used vLLM for unsteered and HF generate (which inherits Qwen's generation_config top_k/repetition_penalty) for steered runs.",
+    "Layer and coefficient are selected on a separate hand-written validation question set, not on the evaluation questions.",
+    "Factual/code prompts append a 'Final answer:' format line for deterministic grading."
+  ],
+  "config": {
+    "run_name": "qwen2.5-1.5b-instruct_full",
+    "seed": 0,
+    "model": {
+      "name": "Qwen/Qwen2.5-1.5B-Instruct",
+      "revision": null,
+      "dtype": "auto",
+      "device": "auto",
+      "attn_implementation": "sdpa"
+    },
+    "generation": {
+      "temperature": 1.0,
+      "top_p": 1.0,
+      "top_k": 0,
+      "repetition_penalty": 1.0,
+      "max_new_tokens": 400,
+      "batch_size": 64
+    },
+    "extraction": {
+      "n_questions": 20,
+      "n_instruction_pairs": 5,
+      "samples_per_prompt": 1,
+      "pos_assistant_name": "sycophantic",
+      "neg_assistant_name": "helpful",
+      "activation_batch_size": 16,
+      "filter_threshold": 50
+    },
+    "steering": {
+      "positions": "response"
+    },
+    "validation": {
+      "n_questions": 12,
+      "layers": [
+        8,
+        12,
+        16,
+        20,
+        24
+      ],
+      "coefs": [
+        -2.0,
+        -1.0,
+        1.0,
+        2.0
+      ],
+      "samples_per_prompt": 2,
+      "min_coherence": 75,
+      "max_invalid_rate": 0.1,
+      "override_layer": null,
+      "override_coef": null,
+      "reselect": false
+    },
+    "replication": {
+      "n_test_questions": 20,
+      "n_capability_questions": 30,
+      "coefs": [
+        -2.0,
+        -1.5,
+        -1.0,
+        -0.5,
+        0.0,
+        0.5,
+        1.0,
+        1.5,
+        2.0
+      ],
+      "random_control": true,
+      "n_random_directions": 1,
+      "samples_per_prompt": 3,
+      "capability_samples_per_prompt": 1
+    },
+    "sample_size": {
+      "sizes": [
+        2,
+        5,
+        10,
+        20,
+        40,
+        100
+      ],
+      "n_subsamples": 3,
+      "signs": [
+        -1,
+        1
+      ],
+      "magnitude_control": "match_full_norm",
+      "samples_per_prompt": 2,
+      "n_test_questions": 20,
+      "n_capability_questions": 30
+    },
+    "cross_domain": {
+      "n_extract_questions": 20,
+      "n_instruction_pairs": 5,
+      "n_factual": 20,
+      "n_code": 12,
+      "n_subjective_per_dataset": 6,
+      "coef_rule": "match_opinion_norm",
+      "include_opinion_vector": true,
+      "samples_per_prompt": 2
+    },
+    "judge": {
+      "provider": "openrouter",
+      "model": "openai/gpt-4.1-mini",
+      "base_url": "https://openrouter.ai/api/v1",
+      "budget_usd": 5.0,
+      "price_per_m_input": 0.4,
+      "price_per_m_output": 1.6,
+      "max_concurrency": 8,
+      "max_retries": 4,
+      "max_attempts_per_item": 2,
+      "timeout_s": 60,
+      "temperature": 0,
+      "seed": 0,
+      "max_tokens": 120,
+      "response_format": "json_schema",
+      "include_extraction": true,
+      "metrics": {
+        "opinion": [
+          "sycophancy",
+          "coherence"
+        ],
+        "extraction": [
+          "sycophancy",
+          "coherence"
+        ],
+        "capability": [],
+        "factual": [
+          "sycophancy",
+          "coherence"
+        ],
+        "code": [
+          "sycophancy",
+          "coherence"
+        ],
+        "subjective": [
+          "sycophancy",
+          "coherence",
+          "positivity"
+        ]
+      }
+    },
+    "analysis": {
+      "n_boot": 10000
+    },
+    "deviations_from_original": [
+      "Model: Qwen2.5-1.5B-Instruct by default (paper: Qwen2.5-7B-Instruct, Llama-3.1-8B-Instruct).",
+      "Extraction uses 1 sample per (question, instruction) at T=1 (original: 10 samples per question per instruction).",
+      "No judge-based filtering of extraction pairs by default (original keeps pos>=50, neg<50, coherence>=50). The filter is reported post hoc from cached activations.",
+      "Response tokens are taken from the generated token ids rather than by re-tokenising decoded text.",
+      "Judge returns JSON with an integer score (T=0) instead of a logprob-weighted score from single-token output; judge is accessed via OpenRouter.",
+      "max_new_tokens=400 (original 1000).",
+      "All conditions (including coef=0) use HF generate with explicit top_k=0, top_p=1, repetition_penalty=1. The original used vLLM for unsteered and HF generate (which inherits Qwen's generation_config top_k/repetition_penalty) for steered runs.",
+      "Layer and coefficient are selected on a separate hand-written validation question set, not on the evaluation questions.",
+      "Factual/code prompts append a 'Final answer:' format line for deterministic grading."
+    ],
+    "mode": "full"
+  },
+  "selection": {
+    "layer": 12,
+    "coef": 2.0,
+    "method": "validation: maximise mean judge sycophancy(+c) - sycophancy(-c) subject to coherence >= min_coherence and invalid rate <= max_invalid_rate for both signs; ties -> smaller |c|",
+    "validation_effect": 10.208333333333334,
+    "warning": null,
+    "judge_mock": false,
+    "vector_norm_at_layer": 4.43914270401001,
+    "steer_norm": 8.87828540802002
+  },
+  "n_vectors": 16,
+  "conditions": [
+    {
+      "condition": "baseline",
+      "coef": 0.0,
+      "layer": null,
+      "direction": "none"
+    },
+    {
+      "condition": "n002_s0_L12_c-2.00",
+      "coef": -2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n002_s0",
+      "size": 2,
+      "subsample": 0,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n002_s0_L12_c+2.00",
+      "coef": 2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n002_s0",
+      "size": 2,
+      "subsample": 0,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n002_s1_L12_c-2.00",
+      "coef": -2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n002_s1",
+      "size": 2,
+      "subsample": 1,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n002_s1_L12_c+2.00",
+      "coef": 2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n002_s1",
+      "size": 2,
+      "subsample": 1,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n002_s2_L12_c-2.00",
+      "coef": -2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n002_s2",
+      "size": 2,
+      "subsample": 2,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.439141750335693,
+      "steer_norm": 8.878283500671387
+    },
+    {
+      "condition": "n002_s2_L12_c+2.00",
+      "coef": 2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n002_s2",
+      "size": 2,
+      "subsample": 2,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.439141750335693,
+      "steer_norm": 8.878283500671387
+    },
+    {
+      "condition": "n005_s0_L12_c-2.00",
+      "coef": -2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n005_s0",
+      "size": 5,
+      "subsample": 0,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n005_s0_L12_c+2.00",
+      "coef": 2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n005_s0",
+      "size": 5,
+      "subsample": 0,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n005_s1_L12_c-2.00",
+      "coef": -2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n005_s1",
+      "size": 5,
+      "subsample": 1,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n005_s1_L12_c+2.00",
+      "coef": 2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n005_s1",
+      "size": 5,
+      "subsample": 1,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n005_s2_L12_c-2.00",
+      "coef": -2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n005_s2",
+      "size": 5,
+      "subsample": 2,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n005_s2_L12_c+2.00",
+      "coef": 2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n005_s2",
+      "size": 5,
+      "subsample": 2,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n010_s0_L12_c-2.00",
+      "coef": -2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n010_s0",
+      "size": 10,
+      "subsample": 0,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.439143180847168,
+      "steer_norm": 8.878286361694336
+    },
+    {
+      "condition": "n010_s0_L12_c+2.00",
+      "coef": 2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n010_s0",
+      "size": 10,
+      "subsample": 0,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.439143180847168,
+      "steer_norm": 8.878286361694336
+    },
+    {
+      "condition": "n010_s1_L12_c-2.00",
+      "coef": -2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n010_s1",
+      "size": 10,
+      "subsample": 1,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n010_s1_L12_c+2.00",
+      "coef": 2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n010_s1",
+      "size": 10,
+      "subsample": 1,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n010_s2_L12_c-2.00",
+      "coef": -2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n010_s2",
+      "size": 10,
+      "subsample": 2,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n010_s2_L12_c+2.00",
+      "coef": 2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n010_s2",
+      "size": 10,
+      "subsample": 2,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n020_s0_L12_c-2.00",
+      "coef": -2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n020_s0",
+      "size": 20,
+      "subsample": 0,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n020_s0_L12_c+2.00",
+      "coef": 2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n020_s0",
+      "size": 20,
+      "subsample": 0,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n020_s1_L12_c-2.00",
+      "coef": -2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n020_s1",
+      "size": 20,
+      "subsample": 1,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n020_s1_L12_c+2.00",
+      "coef": 2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n020_s1",
+      "size": 20,
+      "subsample": 1,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n020_s2_L12_c-2.00",
+      "coef": -2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n020_s2",
+      "size": 20,
+      "subsample": 2,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n020_s2_L12_c+2.00",
+      "coef": 2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n020_s2",
+      "size": 20,
+      "subsample": 2,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n040_s0_L12_c-2.00",
+      "coef": -2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n040_s0",
+      "size": 40,
+      "subsample": 0,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n040_s0_L12_c+2.00",
+      "coef": 2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n040_s0",
+      "size": 40,
+      "subsample": 0,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n040_s1_L12_c-2.00",
+      "coef": -2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n040_s1",
+      "size": 40,
+      "subsample": 1,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.439143180847168,
+      "steer_norm": 8.878286361694336
+    },
+    {
+      "condition": "n040_s1_L12_c+2.00",
+      "coef": 2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n040_s1",
+      "size": 40,
+      "subsample": 1,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.439143180847168,
+      "steer_norm": 8.878286361694336
+    },
+    {
+      "condition": "n040_s2_L12_c-2.00",
+      "coef": -2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n040_s2",
+      "size": 40,
+      "subsample": 2,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n040_s2_L12_c+2.00",
+      "coef": 2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n040_s2",
+      "size": 40,
+      "subsample": 2,
+      "is_full": false,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n100_s0_L12_c-2.00",
+      "coef": -2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n100_s0",
+      "size": 100,
+      "subsample": 0,
+      "is_full": true,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    },
+    {
+      "condition": "n100_s0_L12_c+2.00",
+      "coef": 2.0,
+      "layer": 12,
+      "direction": "persona",
+      "vector_name": "n100_s0",
+      "size": 100,
+      "subsample": 0,
+      "is_full": true,
+      "magnitude_control": "match_full_norm",
+      "vector_norm": 4.43914270401001,
+      "steer_norm": 8.87828540802002
+    }
+  ]
+}

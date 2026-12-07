@@ -269,7 +269,7 @@ def load_records(ctx: Ctx, path: Path) -> pd.DataFrame:
 
 
 def uses_mock(df: pd.DataFrame) -> bool:
-    return any(df[c].fillna(False).astype(bool).any() for c in df.columns if c.endswith("_mock"))
+    return any(df[c].eq(True).any() for c in df.columns if c.endswith("_mock"))
 
 
 def write_metadata(ctx: Ctx, exp: str, extra: dict) -> None:
