@@ -57,7 +57,9 @@ replication:
 sample_size:
   sizes: [2, 5, 10, 20, 40, 100]       # number of contrastive pairs (question x instruction pair)
   n_subsamples: 3                      # seeded subsamples per size (1 for the full set)
-  signs: [-1]                          # -1 = suppression at -c*; add 1 to also test +c*
+  signs: [-1, 1]                       # -1 = suppression at -c*, +1 = amplification at +c*. +1 added after
+                                       # VALIDATION (not test) showed baseline sycophancy ~4/100, a floor that
+                                       # makes suppression alone uninformative about vector quality.
   magnitude_control: match_full_norm   # rescale every subsample vector to ||v_full[layer]||
   samples_per_prompt: 2
   n_test_questions: 20
