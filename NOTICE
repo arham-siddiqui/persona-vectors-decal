@@ -27,7 +27,8 @@ This repository includes material from the following third-party works.
    - src/judge.py            sycophancy rubric (eval_prompt) and coherence rubric
                              (eval/prompts.py) reused; output format changed from a
                              single number to JSON
-   - experiments/common.py   persona system-prompt template from eval/eval_persona.py
+                             The persona system-prompt template ("You are a/an <name>
+                             assistant. <instruction>") is taken from eval/eval_persona.py.
 
 ----------------------------------------------------------------------------
 2. SycophancyEval — meg-tong/sycophancy-eval
