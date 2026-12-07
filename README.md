@@ -129,3 +129,7 @@ Listed in `configs/default.yaml` → `deviations_from_original` and copied into 
 ## Reproducibility
 
 Each experiment writes `results/<run>/<experiment>/metadata.json` with the full config, package versions, GPU, git commit and the resolved model revision. Pin `model.revision` for exact reruns. Changing `generation.batch_size` changes the sampled outputs, since seeds are per batch.
+
+## License
+
+Original code: MIT (see `LICENSE`). Third-party material keeps its own terms: code, prompts, rubrics and data adapted from safety-research/persona_vectors are Apache-2.0 (`LICENSES/Apache-2.0-persona_vectors.txt`); evaluation prompts from SycophancyEval and TriviaQA are redistributed with attribution. Details and the list of affected files are in `NOTICE`.

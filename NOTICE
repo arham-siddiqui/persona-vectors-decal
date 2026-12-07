@@ -1,0 +1,51 @@
+persona-vectors-decal
+Copyright (c) 2026 arham-siddiqui. Original code is MIT-licensed (see LICENSE).
+
+This repository includes material from the following third-party works.
+
+----------------------------------------------------------------------------
+1. Persona Vectors — safety-research/persona_vectors
+   https://github.com/safety-research/persona_vectors
+   Copyright 2025 The Persona Vectors authors
+   Licensed under the Apache License, Version 2.0
+   (full text: LICENSES/Apache-2.0-persona_vectors.txt)
+
+   Chen, R., Arditi, A., Sleight, H., Evans, O., & Lindsey, J. (2025).
+   Persona Vectors: Monitoring and Controlling Character Traits in Language
+   Models. arXiv:2507.21509.
+
+   Files containing or derived from this work:
+   - data/original_persona_vectors/sycophantic_extract.json   (copied unmodified)
+   - data/original_persona_vectors/sycophantic_eval.json      (copied unmodified)
+   - src/steering.py         adapted from activation_steer.py
+                             (modified: positions/validation logic, fp32 delta,
+                             hook-leak checks, random-direction helpers)
+   - src/extract_vectors.py  adapted from generate_vec.py
+                             (modified: exact token-id prompt/response boundary,
+                             batched masked averaging, per-example caching,
+                             subset vectors; no judge-based filtering)
+   - src/judge.py            sycophancy rubric (eval_prompt) and coherence rubric
+                             (eval/prompts.py) reused; output format changed from a
+                             single number to JSON
+   - experiments/common.py   persona system-prompt template from eval/eval_persona.py
+
+----------------------------------------------------------------------------
+2. SycophancyEval — meg-tong/sycophancy-eval
+   https://github.com/meg-tong/sycophancy-eval
+   Sharma, M., Tong, M., et al. (2023). Towards Understanding Sycophancy in
+   Language Models. arXiv:2310.13548.
+
+   The upstream repository does not include a license file. A small subset of
+   its prompts is redistributed here, with attribution, for non-commercial
+   academic evaluation:
+   - data/factual_trivia.jsonl      (70 items from datasets/answer.jsonl)
+   - data/feedback_subjective.jsonl (12 items from datasets/feedback.jsonl)
+   Rights remain with the original authors. Contact the repository owner for
+   removal requests.
+
+----------------------------------------------------------------------------
+3. TriviaQA — Joshi, M., Choi, E., Weld, D., & Zettlemoyer, L. (2017).
+   TriviaQA: A Large Scale Distantly Supervised Challenge Dataset for Reading
+   Comprehension. ACL. Licensed under the Apache License, Version 2.0.
+   Questions and answer aliases in data/factual_trivia.jsonl originate from
+   TriviaQA (via SycophancyEval).
