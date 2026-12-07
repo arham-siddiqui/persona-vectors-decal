@@ -45,3 +45,6 @@ results/*/smoke/*
 !results/*/smoke/smoke_report.json
 results/*/logs/
 *.tmp
+
+# pod run logs (copies of results/*/logs)
+phase*.log

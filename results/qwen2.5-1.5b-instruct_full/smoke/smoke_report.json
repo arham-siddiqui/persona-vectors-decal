@@ -1,0 +1,92 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "check": "model_loading",
+      "passed": true,
+      "seconds": 2.61,
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "device": "cuda:0",
+      "dtype": "torch.bfloat16",
+      "layers": 28,
+      "hidden": 1536
+    },
+    {
+      "check": "layer_alignment",
+      "passed": true,
+      "seconds": 2.15,
+      "checked_layers": [
+        1,
+        24,
+        27
+      ],
+      "n_hidden_states": 29
+    },
+    {
+      "check": "activation_extraction",
+      "passed": true,
+      "seconds": 3.06,
+      "vector_shape": [
+        29,
+        1536
+      ],
+      "norm_at_test_layer": 26.7568,
+      "mean_response_tokens": 48.0,
+      "batched_vs_single_rel_err": 0.0031731941271573305
+    },
+    {
+      "check": "zero_strength_equivalence",
+      "passed": true,
+      "seconds": 2.26,
+      "hook_calls": 24,
+      "logits_bit_identical": true,
+      "run_to_run_noise": 0.0
+    },
+    {
+      "check": "steering_changes_output",
+      "passed": true,
+      "seconds": 0.1,
+      "max_logit_change_persona": 14.9062,
+      "max_logit_change_random": 11.25
+    },
+    {
+      "check": "hook_removal",
+      "passed": true,
+      "seconds": 0.07,
+      "max_logit_diff_after_removal": 0.0
+    },
+    {
+      "check": "kv_cache_consistency",
+      "passed": true,
+      "seconds": 9.43,
+      "mode": "strict_fp32_copy",
+      "agreement": [
+        [
+          24,
+          24
+        ],
+        [
+          24,
+          24
+        ]
+      ]
+    },
+    {
+      "check": "serialization",
+      "passed": true,
+      "seconds": 0.01,
+      "n_records": 4
+    },
+    {
+      "check": "evaluation_and_plotting",
+      "passed": true,
+      "seconds": 0.75,
+      "mock_judged": 8
+    },
+    {
+      "check": "gpu_memory",
+      "passed": true,
+      "max_allocated_gb": 9.32
+    }
+  ]
+}

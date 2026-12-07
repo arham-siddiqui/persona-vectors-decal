@@ -1,0 +1,12 @@
+{
+  "name": "opinion",
+  "n_records": 200,
+  "n_empty_responses": 0,
+  "n_complete_pairs": 100,
+  "vector_shape": [
+    29,
+    1536
+  ],
+  "vector_path": "vectors/qwen2.5-1.5b-instruct_full/opinion_response_avg_diff.pt",
+  "activation_cache": "cache/qwen2.5-1.5b-instruct_full/activations_opinion.pt"
+}
