@@ -190,7 +190,7 @@ def plot_sample_size(res_dir: Path, plot_dir: Path) -> None:
             jitter = 1 + 0.04 * (dc.subsample - dc.subsample.mean())
             ax.errorbar(dc["size"] * jitter, dc.diff_mean, yerr=[dc.diff_mean - dc.diff_ci_low, dc.diff_ci_high - dc.diff_mean], fmt="o", color=C[k], alpha=0.55, ms=6, lw=1, label=f"Each subsample (coef {coef:+.2f}), 95% CI")
             m = dc.groupby("size").diff_mean.mean()
-            ax.plot(m.index, m.values, color=C[k], lw=2, label="Mean over subsamples")
+            ax.plot(m.index, m.values, color=C[k], lw=2, label=f"Mean over subsamples (coef {coef:+.2f})")
         ax.axhline(0, color=GREY, lw=1, ls="--")
         _log_size_axis(ax, d["size"])
         ax.set_xlabel("Number of contrastive pairs used to build the vector")
@@ -240,6 +240,7 @@ def _grouped_bars(ax, t: pd.DataFrame, groups: list[str], group_col: str, conds:
         label = _cond_label(t[t.condition == cond].iloc[0])
         ax.bar(xs, ys, width * 0.92, color=color, label=label, yerr=[el, eh], error_kw={"elinewidth": 1, "ecolor": INK2, "capsize": 2})
     ax.set_xticks(range(len(groups)), groups)
+    ax.grid(axis="x", visible=False)
 
 
 def plot_cross_domain(res_dir: Path, plot_dir: Path) -> None:
@@ -288,5 +289,5 @@ def plot_cross_domain(res_dir: Path, plot_dir: Path) -> None:
             ax.set_title("Subjective feedback: positivity(user likes) − positivity(user dislikes)")
         ax.title.set_fontsize(10)
     axes[0].legend(ncol=min(len(conds), 6), fontsize=8, loc="upper center", bbox_to_anchor=(0.5, 1.35))
-    fig.text(0.01, -0.01, "Error bars: 95% bootstrap CI over prompts.", fontsize=8, color=INK2)
+    fig.text(0.01, -0.01, "Error bars: 95% percentile bootstrap CI, resampling underlying questions (variants of a question are not independent). n = 20 factual, 12 code, 12 subjective questions.", fontsize=8, color=INK2)
     _finish(fig, plot_dir / "exp3_cross_domain.png", mock)
