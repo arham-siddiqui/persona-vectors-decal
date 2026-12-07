@@ -12,6 +12,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export HF_HOME=${HF_HOME:-/workspace/.cache/huggingface}
+[[ -f .venv/bin/activate ]] && source .venv/bin/activate
 python main.py --experiment all "$@"
 if [[ "${AUTO_JUDGE:-0}" == "1" ]]; then
   python main.py --experiment judge --only replication --yes "$@"

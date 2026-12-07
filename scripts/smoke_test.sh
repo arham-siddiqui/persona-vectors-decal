@@ -4,4 +4,5 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export HF_HOME=${HF_HOME:-/workspace/.cache/huggingface}
+[[ -f .venv/bin/activate ]] && source .venv/bin/activate
 python main.py --experiment smoke-test "$@"
